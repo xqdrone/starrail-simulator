@@ -1,0 +1,75 @@
+.root {
+    -fx-font-family: "Microsoft YaHei UI", "Segoe UI", sans-serif;
+    -fx-font-size: 14px;
+    -fx-background-color: #f5f6fa;
+}
+
+.header {
+    -fx-background-color: #252a3d;
+}
+
+.title-label {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.subtitle-label {
+    -fx-text-fill: #c9cddd;
+}
+
+.settings-scroll-pane {
+    -fx-background-color: white;
+    -fx-border-color: transparent #dddddd transparent transparent;
+}
+
+.settings-scroll-pane > .viewport {
+    -fx-background-color: white;
+}
+
+.settings-panel {
+    -fx-background-color: white;
+}
+
+.section-label {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.text-field {
+    -fx-pref-height: 34px;
+}
+
+.button {
+    -fx-pref-height: 36px;
+    -fx-cursor: hand;
+}
+
+.primary-button {
+    -fx-background-color: #5968d8;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.primary-button:hover {
+    -fx-background-color: #4857c7;
+}
+
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #dddddd;
+}
+
+.summary-label {
+    -fx-padding: 8px 12px;
+    -fx-background-color: white;
+    -fx-border-color: #dddddd;
+}
+
+.error-message {
+    -fx-text-fill: #c62828;
+}
+
+.success-message {
+    -fx-text-fill: #2e7d32;
+}
