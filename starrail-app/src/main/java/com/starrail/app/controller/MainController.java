@@ -1,5 +1,13 @@
 package com.starrail.app.controller;
 
+import com.starrail.app.view.ActionBarView;
+import com.starrail.app.view.ActionBarItem;
+import com.starrail.app.view.ActionBarEntry;
+
+import javafx.collections.ObservableList;
+import com.starrail.model.ActionQueueItem;
+import com.starrail.engine.BattleSession;
+import com.starrail.model.SingleActionResult;
 import com.starrail.engine.BattleSimulator;
 import com.starrail.model.ActionRecord;
 import com.starrail.model.CharacterState;
@@ -102,8 +110,103 @@ public class MainController {
     @FXML
     private Label summaryLabel;
 
+    @FXML
+    private TableView<ActionQueueItem> actionQueueTable;
+
+    @FXML
+    private TableColumn<ActionQueueItem, Number>
+            queueOrderColumn;
+
+    @FXML
+    private TableColumn<ActionQueueItem, String>
+            queueCharacterColumn;
+
+    @FXML
+    private TableColumn<ActionQueueItem, Number>
+            queueSpeedColumn;
+
+    @FXML
+    private TableColumn<ActionQueueItem, Number>
+            queueRemainingAvColumn;
+
+    @FXML
+    private TableColumn<ActionQueueItem, Number>
+            queueExpectedAvColumn;
+
+    @FXML
+    private ActionBarView actionBarView;
+
+
     private final BattleSimulator battleSimulator =
             new BattleSimulator();
+
+    private BattleSession battleSession;
+
+    private final ObservableList<ActionRecord> singleActionRecords =
+            FXCollections.observableArrayList();
+
+    @FXML
+    private void handleSingleAction() {
+        clearMessage();
+
+        if (battleSession == null) {
+            showError("请先点击“开始战斗”");
+            return;
+        }
+
+        try {
+            SingleActionResult result =
+                    battleSession.nextAction();
+
+            singleActionRecords.addAll(
+                    result.getActionRecords()
+            );
+
+            stateTable.setItems(
+                    FXCollections.observableArrayList(
+                            result.getCharacterStates()
+                    )
+            );
+
+            refreshActionQueue();
+
+            summaryLabel.setText(
+                    "当前行动值：%.2f AV    总行动次数：%d"
+                            .formatted(
+                                    result.getCurrentActionValue(),
+                                    singleActionRecords.size()
+                            )
+            );
+
+            showSuccess(
+                    "已推进到下一行动时间点"
+            );
+
+        } catch (RuntimeException exception) {
+            showError(
+                    "单次行动失败："
+                            + exception.getMessage()
+            );
+
+            exception.printStackTrace();
+        }
+    }
+
+    private void showSuccess(String message) {
+        messageLabel.setText(message);
+
+        messageLabel.getStyleClass().remove(
+                "error-message"
+        );
+
+        if (!messageLabel.getStyleClass().contains(
+                "success-message"
+        )) {
+            messageLabel.getStyleClass().add(
+                    "success-message"
+            );
+        }
+    }
 
     private <T> void formatDoubleColumn(
             TableColumn<T, Number> column,
@@ -141,6 +244,7 @@ public class MainController {
     private void initialize() {
         configureActionTable();
         configureStateTable();
+        configureActionQueueTable();
 
         formatDoubleColumn(currentAvColumn, 2);
         formatDoubleColumn(elapsedAvColumn, 2);
@@ -150,6 +254,65 @@ public class MainController {
         formatDoubleColumn(remainingAvColumn, 2);
         formatDoubleColumn(remainingDistanceColumn, 2);
 
+
+
+    }
+
+    /**
+     * 配置实时行动队列表格。
+     */
+    private void configureActionQueueTable() {
+        queueOrderColumn.setCellValueFactory(
+                data -> new ReadOnlyIntegerWrapper(
+                        data.getValue().getOrder()
+                )
+        );
+
+        queueCharacterColumn.setCellValueFactory(
+                data -> new ReadOnlyStringWrapper(
+                        data.getValue().getCharacterName()
+                )
+        );
+
+        queueSpeedColumn.setCellValueFactory(
+                data -> new ReadOnlyDoubleWrapper(
+                        data.getValue().getSpeed()
+                )
+        );
+
+        queueRemainingAvColumn.setCellValueFactory(
+                data -> new ReadOnlyDoubleWrapper(
+                        data.getValue()
+                                .getRemainingActionValue()
+                )
+        );
+
+        queueExpectedAvColumn.setCellValueFactory(
+                data -> new ReadOnlyDoubleWrapper(
+                        data.getValue()
+                                .getExpectedActionValue()
+                )
+        );
+
+        formatDoubleColumn(queueSpeedColumn, 2);
+        formatDoubleColumn(queueRemainingAvColumn, 2);
+        formatDoubleColumn(queueExpectedAvColumn, 2);
+    }
+
+    /**
+     * 根据当前 BattleSession 刷新实时行动队列。
+     */
+    private void refreshActionQueue() {
+        if (battleSession == null) {
+            actionQueueTable.getItems().clear();
+            return;
+        }
+
+        actionQueueTable.setItems(
+                FXCollections.observableArrayList(
+                        battleSession.getActionQueue()
+                )
+        );
     }
 
     private void configureActionTable() {
@@ -219,6 +382,10 @@ public class MainController {
     @FXML
     private void handleSimulate() {
         clearMessage();
+
+        battleSession = null;
+        singleActionRecords.clear();
+        actionQueueTable.getItems().clear();
 
         try {
             List<CharacterUnit> characters =
@@ -360,14 +527,94 @@ public class MainController {
         messageLabel.getStyleClass().add("success-message");
     }
 
+/*    @FXML
+    private void handleStartSession() {
+        List<ActionBarEntry> entries = List.of(
+                new ActionBarEntry(
+                        "feixiao",
+                        "飞霄",
+                        12.5
+                ),
+                new ActionBarEntry(
+                        "sparkle",
+                        "花火",
+                        25.0
+                ),
+                new ActionBarEntry(
+                        "sunday",
+                        "星期日",
+                        31.4
+                ),
+                new ActionBarEntry(
+                        "tribbie",
+                        "缇宝",
+                        45.7
+                )
+        );
+
+        actionBarView.setEntries(entries);
+    }*/
+   @FXML
+    private void handleStartSession() {
+        clearMessage();
+
+        try {
+            List<CharacterUnit> characters =
+                    createCharactersFromInput();
+
+            battleSession =
+                    new BattleSession(characters);
+
+            singleActionRecords.clear();
+
+            actionTable.setItems(singleActionRecords);
+
+            stateTable.setItems(
+                    FXCollections.observableArrayList(
+                            battleSession.getCurrentStates()
+                    )
+            );
+
+            refreshActionQueue();
+
+            summaryLabel.setText(
+                    "当前行动值：0.00 AV    总行动次数：0"
+            );
+
+            showSuccess("战斗会话已开始");
+
+        } catch (IllegalArgumentException exception) {
+            showError(exception.getMessage());
+
+        } catch (RuntimeException exception) {
+            showError(
+                    "开始战斗失败："
+                            + exception.getMessage()
+            );
+
+            exception.printStackTrace();
+        }
+    }
+
     @FXML
     private void handleClear() {
+        clearMessage();
+
+        /*
+         * 完整模拟与单次行动模式互相独立。
+         */
+        battleSession = null;
+        singleActionRecords.clear();
+
         actionTable.getItems().clear();
         stateTable.getItems().clear();
+        actionQueueTable.getItems().clear();
 
         summaryLabel.setText("尚未进行模拟");
         clearMessage();
     }
+
+
 
     private void showError(String message) {
         messageLabel.setText(message);

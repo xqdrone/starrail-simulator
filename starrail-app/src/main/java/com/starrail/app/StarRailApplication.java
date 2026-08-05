@@ -26,7 +26,7 @@ public class StarRailApplication extends Application {
 
         Scene scene = new Scene(
                 loader.load(),
-                1200,
+                1280,
                 760
         );
 

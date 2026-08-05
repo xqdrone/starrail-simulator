@@ -8,12 +8,64 @@
     -fx-background-color: #252a3d;
 }
 
+.action-bar {
+    -fx-background-color: rgba(15, 19, 31, 0.85);
+    -fx-background-radius: 12;
+    -fx-padding: 8;
+}
+
+.action-bar-item {
+    -fx-background-color: linear-gradient(
+            to right,
+            rgba(54, 65, 92, 0.95),
+            rgba(34, 41, 59, 0.95)
+    );
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(255, 255, 255, 0.12);
+    -fx-border-radius: 10;
+}
+
+.action-avatar {
+    -fx-min-width: 38;
+    -fx-min-height: 38;
+    -fx-pref-width: 38;
+    -fx-pref-height: 38;
+
+    -fx-alignment: center;
+    -fx-background-color: #6676a8;
+    -fx-background-radius: 19;
+
+    -fx-text-fill: white;
+    -fx-font-size: 16;
+    -fx-font-weight: bold;
+}
+
+.action-name {
+    -fx-text-fill: white;
+    -fx-font-size: 15;
+    -fx-font-weight: bold;
+}
+
+.action-value {
+    -fx-text-fill: #d9c384;
+    -fx-font-size: 13;
+}
+
+.panel-title {
+    -fx-text-fill: white;
+    -fx-font-size: 18;
+    -fx-font-weight: bold;
+}
+
 .title-label {
     -fx-font-size: 24px;
     -fx-font-weight: bold;
     -fx-text-fill: white;
 }
 
+.action-queue-table .table-row-cell:first-child {
+    -fx-font-weight: bold;
+}
 .subtitle-label {
     -fx-text-fill: #c9cddd;
 }

@@ -14,9 +14,27 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Priority?>
 <?import javafx.scene.layout.VBox?>
+<?import com.starrail.app.view.ActionBarView?>
+
+
 
 <BorderPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="com.starrail.app.controller.MainController">
+
+
+<!--    <right>
+        <VBox spacing="10"
+              prefWidth="300"
+              styleClass="action-panel">
+
+            <Label text="行动序列"
+                   styleClass="panel-title"/>
+
+            <ActionBarView fx:id="actionBarView"
+                           VBox.vgrow="ALWAYS"/>
+
+        </VBox>
+    </right>-->
 
     <top>
         <VBox spacing="8" styleClass="header">
@@ -141,6 +159,20 @@
                                 HBox.hgrow="ALWAYS"
                                 styleClass="primary-button"/>
 
+
+
+                    </HBox>
+                    <HBox spacing="10">
+                        <Button text="开始战斗"
+                                onAction="#handleStartSession"
+                                maxWidth="Infinity"
+                                HBox.hgrow="ALWAYS"/>
+
+                        <Button text="单次行动"
+                                onAction="#handleSingleAction"
+                                maxWidth="Infinity"
+                                HBox.hgrow="ALWAYS"/>
+
                         <Button text="清空结果"
                                 onAction="#handleClear"
                                 maxWidth="Infinity"
@@ -195,6 +227,27 @@
                 </columns>
             </TableView>
 
+            <TableView fx:id="actionQueueTable"
+                       styleClass="action-queue-table">
+
+                <columns>
+                    <TableColumn fx:id="queueOrderColumn"
+                                 text="顺位"/>
+
+                    <TableColumn fx:id="queueCharacterColumn"
+                                 text="角色"/>
+
+                    <TableColumn fx:id="queueSpeedColumn"
+                                 text="速度"/>
+
+                    <TableColumn fx:id="queueRemainingAvColumn"
+                                 text="剩余行动值"/>
+
+                    <TableColumn fx:id="queueExpectedAvColumn"
+                                 text="预计行动点"/>
+                </columns>
+            </TableView>
+
             <Label fx:id="summaryLabel"
                    text="尚未进行模拟"
                    styleClass="summary-label"/>
@@ -231,3 +284,4 @@
     </center>
 
 </BorderPane>
+
